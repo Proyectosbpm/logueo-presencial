@@ -128,6 +128,17 @@ button:focus-visible, a:focus-visible { outline: 3px solid rgba(40, 116, 170, .3
 .stat-note { display: block; margin-top: 4px; color: #90a0ae; font-size: 10px; }
 .dashboard-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 15px; }
 .panel { min-width: 0; padding: 21px; border: 1px solid var(--border); border-radius: 14px; background: white; box-shadow: 0 4px 14px rgba(27,55,81,.025); }
+.attendance-alerts { margin-bottom: 18px; border-left: 4px solid var(--amber); }
+.attendance-alerts.is-clear { border-left-color: var(--teal); }
+.alert-badge, .alert-count { padding: 6px 9px; border-radius: 8px; background: var(--amber-soft); color: var(--amber); font-size: 10px; font-weight: 800; white-space: nowrap; }
+.alert-badge.is-clear { background: var(--teal-soft); color: var(--teal); }
+.attendance-alert-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.alert-group { min-width: 0; }
+.alert-group h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; color: var(--ink); font-size: 12px; }
+.alert-count { min-width: 25px; padding: 4px 7px; text-align: center; }
+.alert-list ul { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.alert-list li { padding: 9px 10px; border: 1px solid #f1e4c9; border-radius: 8px; color: #76551c; font-size: 11px; line-height: 1.45; overflow-wrap: anywhere; }
+.alert-clear { margin: 0; padding: 9px 10px; border-radius: 8px; background: var(--teal-soft); color: #137263; font-size: 11px; line-height: 1.45; }
 .panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; margin-bottom: 16px; }
 .panel-heading h2, .location-panel h2 { margin: 0; color: var(--navy); font-size: 15px; letter-spacing: -.3px; }
 .panel-heading p { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
@@ -250,6 +261,7 @@ tbody tr:hover { background: #fbfdfe; }
   .stat-value { font-size: 24px; }
   .stat-top { font-size: 9px; }
   .panel { padding: 16px; border-radius: 12px; }
+  .attendance-alert-grid { grid-template-columns: 1fr; gap: 15px; }
   .dashboard-grid { gap: 10px; }
   .attendance-layout { grid-template-columns: 1fr; }
   .attendance-actions { grid-template-columns: 1fr; }

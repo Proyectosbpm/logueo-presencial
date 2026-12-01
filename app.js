@@ -24,6 +24,7 @@ let currentAuthUser;
 let currentProfile;
 let records = [];
 let users = [];
+let todayActions = new Set();
 let activeView = "dashboard";
 let toastTimer;
 
@@ -96,6 +97,7 @@ function resetToLogin() {
   currentProfile = undefined;
   records = [];
   users = [];
+  todayActions.clear();
   $("#account-bar").hidden = true;
   setScreens("login");
 }
@@ -162,12 +164,85 @@ function openView(viewName) {
   $("#mobile-view-title").textContent = currentButton?.textContent.trim() || "Resumen";
   $(".sidebar").classList.remove("open");
   if (viewName === "dashboard") loadDashboard();
+  if (viewName === "attendance") {
+    loadTodayActions().catch((error) => {
+      showToast(`No se pudo consultar la asistencia de hoy: ${errorMessage(error)}`, "error");
+    });
+  }
   if (viewName === "reports") loadReports();
   if (viewName === "users") loadUsers();
 }
 
 function todayInBogota() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Bogota" }).format(new Date());
+}
+
+function bogotaDayBounds() {
+  const [year, month, day] = todayInBogota().split("-").map(Number);
+  const start = new Date(Date.UTC(year, month - 1, day, 5));
+  return {
+    start: start.toISOString(),
+    end: new Date(start.getTime() + 24 * 60 * 60 * 1000).toISOString()
+  };
+}
+
+function updateAttendanceButtons() {
+  $("#clock-in").disabled = currentProfile?.role !== "asesor" || todayActions.has("Entrada");
+  $("#clock-out").disabled = currentProfile?.role !== "asesor" || todayActions.has("Salida");
+}
+
+async function loadTodayActions() {
+  if (!currentAuthUser || currentProfile?.role !== "asesor") {
+    updateAttendanceButtons();
+    return;
+  }
+  const { start, end } = bogotaDayBounds();
+  const { data, error } = await supabase
+    .from("attendance_records")
+    .select("action")
+    .eq("user_id", currentAuthUser.id)
+    .gte("created_at", start)
+    .lt("created_at", end);
+  if (error) throw error;
+  todayActions = new Set((data || []).map((record) => record.action));
+  updateAttendanceButtons();
+}
+
+async function loadTodayRecords() {
+  const { start, end } = bogotaDayBounds();
+  const pageSize = 1000;
+  const allRecords = [];
+  for (let offset = 0; ; offset += pageSize) {
+    const { data, error } = await supabase
+      .from("attendance_records")
+      .select("id,user_id,site,action,created_at,location_status")
+      .gte("created_at", start)
+      .lt("created_at", end)
+      .order("created_at", { ascending: true })
+      .order("id", { ascending: true })
+      .range(offset, offset + pageSize - 1);
+    if (error) throw error;
+    allRecords.push(...(data || []));
+    if (!data || data.length < pageSize) return allRecords;
+  }
+}
+
+async function loadActiveAdvisors() {
+  const pageSize = 1000;
+  const advisors = [];
+  for (let offset = 0; ; offset += pageSize) {
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("id,full_name")
+      .eq("role", "asesor")
+      .eq("active", true)
+      .order("full_name")
+      .order("id")
+      .range(offset, offset + pageSize - 1);
+    if (error) throw error;
+    advisors.push(...(data || []));
+    if (!data || data.length < pageSize) return advisors;
+  }
 }
 
 function dateOnly(record) {
@@ -227,17 +302,42 @@ function buildStat(label, value, note, icon) {
   return `<article class="stat-card"><div class="stat-top"><span>${escapeHtml(label)}</span><span class="stat-icon">${icon}</span></div><strong class="stat-value">${escapeHtml(value)}</strong><small class="stat-note">${escapeHtml(note)}</small></article>`;
 }
 
+function renderAttendanceAlerts(todayRecords, advisors) {
+  const advisorsWithRecords = new Set(todayRecords.map((record) => record.user_id));
+  const missingAdvisors = advisors.filter((advisor) => !advisorsWithRecords.has(advisor.id));
+  const sitesWithRecords = new Set(todayRecords.map((record) => record.site));
+  const missingSites = SITE_LIST.filter((site) => !sitesWithRecords.has(site));
+  const pendingCount = missingAdvisors.length + missingSites.length;
+
+  $("#attendance-alert-count").textContent = pendingCount
+    ? `${pendingCount} pendiente${pendingCount === 1 ? "" : "s"}`
+    : "Sin pendientes";
+  $("#attendance-alert-count").classList.toggle("is-clear", pendingCount === 0);
+  $("#attendance-alerts").classList.toggle("is-clear", pendingCount === 0);
+  $("#missing-advisor-count").textContent = String(missingAdvisors.length);
+  $("#missing-site-count").textContent = String(missingSites.length);
+  $("#missing-advisors").innerHTML = missingAdvisors.length
+    ? `<ul>${missingAdvisors.map((advisor) => `<li>${escapeHtml(advisor.full_name)}</li>`).join("")}</ul>`
+    : `<p class="alert-clear">${advisors.length ? "Todos los asesores activos registraron asistencia hoy." : "No hay asesores activos."}</p>`;
+  $("#missing-sites").innerHTML = missingSites.length
+    ? `<ul>${missingSites.map((site) => `<li>${escapeHtml(site)}</li>`).join("")}</ul>`
+    : `<p class="alert-clear">Todas las sedes registraron asistencia hoy.</p>`;
+}
+
 async function loadDashboard() {
   try {
     await loadRecords();
     const today = todayInBogota();
-    const todaysRecords = records.filter((record) => dateOnly(record) === today);
+    const isAdmin = currentProfile.role === "admin";
+    const [todaysRecords, advisors] = isAdmin
+      ? await Promise.all([loadTodayRecords(), loadActiveAdvisors()])
+      : [records.filter((record) => dateOnly(record) === today), []];
+    if (isAdmin) renderAttendanceAlerts(todaysRecords, advisors);
     const captured = todaysRecords.filter((record) => record.location_status === "Registrada").length;
-    const advisorIds = new Set(records.map((record) => record.user_id));
-    const cards = currentProfile.role === "admin"
+    const cards = isAdmin
       ? [
           buildStat("Registros de hoy", String(todaysRecords.length), `${todaysRecords.filter((record) => record.action === "Entrada").length} entradas · ${todaysRecords.filter((record) => record.action === "Salida").length} salidas`, "◷"),
-          buildStat("Asesores con actividad", String(new Set(records.map((record) => profileFromRecord(record)?.username).filter(Boolean)).size), "En el período consultable", "♙"),
+          buildStat("Asesores con actividad", String(new Set(todaysRecords.map((record) => record.user_id)).size), "Con registro de hoy", "♙"),
           buildStat("GPS capturado hoy", `${todaysRecords.length ? Math.round((captured / todaysRecords.length) * 100) : 0}%`, `${captured} de ${todaysRecords.length} registros`, "⌖"),
           buildStat("Registros consultables", String(records.length), "Hasta 1.000 más recientes", "▤")
         ]
@@ -317,6 +417,10 @@ async function requestLocation() {
 
 async function registerAttendance(action, button) {
   if (!currentAuthUser || currentProfile.role !== "asesor") return;
+  if (todayActions.has(action)) {
+    showNotice("#location-status", `Ya registraste ${action.toLowerCase()} hoy. Solo se permite una vez por día.`, "error");
+    return;
+  }
   const site = $("#site-select").value;
   setBusy(button, true, "Consultando ubicación…");
   try {
@@ -330,7 +434,14 @@ async function registerAttendance(action, button) {
       action,
       ...location
     });
-    if (error) throw error;
+    if (error) {
+      if (error.code === "23505") {
+        todayActions.add(action);
+        throw new Error(`Ya registraste ${action.toLowerCase()} hoy. Solo se permite una vez por día.`);
+      }
+      throw error;
+    }
+    todayActions.add(action);
     showNotice("#location-status", location.location_status === "Registrada"
       ? `${action} registrada. GPS guardado con precisión aproximada de ${Math.round(location.accuracy)} m.`
       : `${action} registrada. La ubicación quedó como no disponible.`, "success");
@@ -341,6 +452,7 @@ async function registerAttendance(action, button) {
     showToast(`No se pudo registrar la asistencia: ${errorMessage(error)}`, "error");
   } finally {
     setBusy(button, false);
+    updateAttendanceButtons();
   }
 }
 
@@ -611,6 +723,7 @@ function attachEvents() {
   $("#clock-out").addEventListener("click", (event) => registerAttendance("Salida", event.currentTarget));
   $("#apply-filters").addEventListener("click", renderReportRows);
   $("#export-csv").addEventListener("click", downloadCsv);
+  $("#refresh-dashboard").addEventListener("click", loadDashboard);
   $("#refresh-users").addEventListener("click", loadUsers);
   $("#user-rows").addEventListener("click", (event) => {
     const button = event.target.closest("[data-user-active]");

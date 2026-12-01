@@ -110,6 +110,23 @@
             <button class="button button-primary" data-go="attendance" type="button">Registrar asistencia <span aria-hidden="true">→</span></button>
           </div>
           <div class="stats-grid" id="stats-grid"></div>
+          <article id="attendance-alerts" class="panel attendance-alerts admin-only" hidden aria-live="polite">
+            <div class="panel-heading">
+              <div><h2>Alertas de asistencia</h2><p>Sedes y asesores activos sin registros de hoy</p></div>
+              <span id="attendance-alert-count" class="alert-badge"></span>
+              <button id="refresh-dashboard" class="link-button" type="button">Actualizar</button>
+            </div>
+            <div class="attendance-alert-grid">
+              <section class="alert-group">
+                <h3>Asesores sin registro <span id="missing-advisor-count" class="alert-count"></span></h3>
+                <div id="missing-advisors" class="alert-list"></div>
+              </section>
+              <section class="alert-group">
+                <h3>Sedes sin registro <span id="missing-site-count" class="alert-count"></span></h3>
+                <div id="missing-sites" class="alert-list"></div>
+              </section>
+            </div>
+          </article>
           <div class="dashboard-grid">
             <article class="panel chart-panel">
               <div class="panel-heading"><div><h2>Actividad reciente</h2><p>Registros de los últimos 7 días</p></div><span class="panel-icon">↗</span></div>

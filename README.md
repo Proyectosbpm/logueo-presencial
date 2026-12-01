@@ -1,6 +1,6 @@
 # Logueo Presencial Web
 
-Aplicación web independiente de Google Apps Script. La interfaz se aloja en GitHub Pages y Supabase administra autenticación y datos. Conserva el registro de Entrada/Salida, nueve sedes, perfiles de asesor/administrador, reportes y geolocalización puntual.
+Aplicación web independiente de Google Apps Script. La interfaz se aloja en GitHub Pages y Supabase administra autenticación y datos. Conserva el registro de Entrada/Salida, nueve sedes, alertas diarias para asesores y sedes sin registros, perfiles de asesor/administrador, reportes y geolocalización puntual. Cada asesor puede registrar como máximo una Entrada y una Salida por día.
 
 La interfaz está descrita para el PC de la oficina, según la solicitud. No incluye una restricción técnica de otros dispositivos.
 
@@ -34,6 +34,8 @@ La interfaz está descrita para el PC de la oficina, según la solicitud. No inc
 7. Publicar el contenido de esta carpeta en la rama `main` del repositorio destinado al sitio. En GitHub, abrir **Settings → Pages**, seleccionar **Deploy from a branch**, elegir `main` y `/ (root)`. Para el repositorio `proyectosbpm/logueo-presencial`, la dirección predeterminada será `https://proyectosbpm.github.io/logueo-presencial/`; agrega esa URL en **Supabase → Authentication → URL Configuration**.
 8. Cuando la base y la función estén listas, abrir la dirección web y seleccionar **Configurar cuenta administradora inicial**. Ingresar el token configurado en Supabase, nombre, usuario y contraseña inicial. El token se invalida lógicamente cuando se crea el primer administrador; la función no permite un segundo bootstrap.
 9. Desde **Usuarios y accesos**, crear los asesores y administradores adicionales. Las cuentas nuevas deben cambiar su contraseña temporal al iniciar sesión.
+
+Para un proyecto Supabase ya desplegado, ejecutar `supabase/migrations/20261201_daily_attendance_limit.sql` en SQL Editor antes de publicar la actualización. La migración conserva registros previos, incluidos duplicados históricos, y bloquea nuevos registros repetidos de la misma acción durante el día de Bogotá.
 
 Los logos adjuntos se guardan en `assets/logo-icetex.png` y `assets/logo-bpm.png`.
 
