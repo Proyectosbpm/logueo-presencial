@@ -35,7 +35,7 @@ La interfaz está descrita para el PC de la oficina, según la solicitud. No inc
 8. Cuando la base y la función estén listas, abrir la dirección web y seleccionar **Configurar cuenta administradora inicial**. Ingresar el token configurado en Supabase, nombre, usuario y contraseña inicial. El token se invalida lógicamente cuando se crea el primer administrador; la función no permite un segundo bootstrap.
 9. Desde **Usuarios y accesos**, crear los asesores y administradores adicionales. Las cuentas nuevas deben cambiar su contraseña temporal al iniciar sesión.
 
-Para un proyecto Supabase ya desplegado, ejecutar `supabase/migrations/20261201_daily_attendance_limit.sql` en SQL Editor antes de publicar la actualización. La migración conserva registros previos, incluidos duplicados históricos, y bloquea nuevos registros repetidos de la misma acción durante el día de Bogotá.
+Para un proyecto Supabase ya desplegado, ejecutar en SQL Editor `supabase/migrations/20261201_daily_attendance_limit.sql` y `supabase/migrations/20261201160840_update_attendance_sites.sql` antes de publicar. La migración de sedes mantiene válidos los nombres anteriores para conservar los registros históricos; los nuevos registros usarán las direcciones actualizadas.
 
 Los logos adjuntos se guardan en `assets/logo-icetex.png` y `assets/logo-bpm.png`.
 
