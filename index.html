@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173b65">
+  <meta name="description" content="Registro de asistencia presencial para asesores y administradores.">
+  <title>Logueo Presencial | ICETEX · BPM</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="supabase-config.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Logueo Presencial, inicio">
+      <span class="brand-icon" aria-hidden="true">LP</span>
+      <span class="brand-name">Logueo <strong>Presencial</strong></span>
+    </a>
+    <div class="institution-logos" aria-label="Instituciones">
+      <img class="institution-logo logo-icetex" src="assets/logo-icetex.png" alt="ICETEX">
+      <span class="logo-divider" aria-hidden="true"></span>
+      <img class="institution-logo logo-bpm" src="assets/logo-bpm.png" alt="BPM Consulting">
+    </div>
+    <div id="account-bar" class="account-bar" hidden>
+      <span class="avatar" id="user-avatar">A</span>
+      <span class="account-copy"><strong id="user-name"></strong><small id="user-role"></small></span>
+      <button id="logout-button" class="button button-quiet button-small" type="button">Salir</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="login-screen" class="login-layout">
+      <div class="login-art">
+        <div class="art-orbit orbit-one"></div>
+        <div class="art-orbit orbit-two"></div>
+        <div class="art-card">
+          <span class="art-eyebrow">REGISTRO DE ASISTENCIA</span>
+          <h1>Tu jornada,<br><em>en un solo lugar.</em></h1>
+          <p>Un registro simple y seguro, diseñado para usarse desde el PC de la oficina.</p>
+          <div class="art-checks">
+            <span><b>✓</b> Entrada y salida</span>
+            <span><b>✓</b> Reportes por sede</span>
+            <span><b>✓</b> Control por perfiles</span>
+          </div>
+        </div>
+        <div class="art-decoration" aria-hidden="true">✦</div>
+      </div>
+
+      <div class="login-panel">
+        <div class="login-form-wrap">
+          <span class="eyebrow">BIENVENIDO</span>
+          <h2>Iniciar sesión</h2>
+          <p class="form-intro">Ingresa con el usuario y la contraseña asignados por el administrador.</p>
+          <div id="connection-notice" class="notice notice-info" hidden></div>
+          <form id="login-form">
+            <label for="login-username">Usuario</label>
+            <input id="login-username" name="username" autocomplete="username" required minlength="3" maxlength="30">
+            <label for="login-password">Contraseña</label>
+            <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+            <button id="login-submit" class="button button-primary button-wide" type="submit">Ingresar <span aria-hidden="true">→</span></button>
+          </form>
+          <button id="show-bootstrap" class="text-button" type="button" hidden>Configurar cuenta administradora inicial</button>
+          <p class="privacy-note"><span aria-hidden="true">⌖</span> La ubicación solo se solicita al registrar asistencia. No hay seguimiento en segundo plano.</p>
+        </div>
+        <div class="login-footer">Acceso autorizado para asesores y administradores</div>
+      </div>
+    </section>
+
+    <section id="bootstrap-screen" class="setup-screen" hidden>
+      <div class="setup-card">
+        <button id="back-to-login" class="text-button" type="button">← Volver al inicio</button>
+        <span class="eyebrow">PRIMER USO</span>
+        <h1>Crear administrador</h1>
+        <p>Esta activación solo funciona mientras no exista una cuenta administradora. El token de configuración lo genera quien administra el proyecto Supabase.</p>
+        <form id="bootstrap-form" class="form-grid">
+          <label>Token de activación<input name="bootstrapToken" required autocomplete="off"></label>
+          <label>Nombre completo<input name="fullName" required minlength="2" maxlength="100"></label>
+          <label>Usuario<input name="username" required minlength="3" maxlength="30" autocomplete="username"></label>
+          <label>Contraseña (mínimo 8 caracteres)<input name="password" type="password" required minlength="8" maxlength="128" autocomplete="new-password"></label>
+          <button class="button button-primary" type="submit">Crear administrador</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="app-screen" class="app-layout" hidden>
+      <aside class="sidebar">
+        <div class="sidebar-label">MENÚ PRINCIPAL</div>
+        <nav id="main-nav" aria-label="Navegación principal">
+          <button class="nav-item active" data-view="dashboard" type="button"><span>◫</span> Resumen</button>
+          <button class="nav-item" data-view="attendance" type="button"><span>⌖</span> Registrar asistencia</button>
+          <button class="nav-item" data-view="reports" type="button"><span>▤</span> Reportes</button>
+          <button class="nav-item admin-only" data-view="users" type="button" hidden><span>♙</span> Usuarios y accesos</button>
+        </nav>
+        <div class="sidebar-bottom">
+          <span class="secure-mark">✓</span>
+          <span><strong>Sesión protegida</strong><small>Acceso con permisos por rol</small></span>
+        </div>
+      </aside>
+
+      <div class="workspace">
+        <div class="mobile-heading">
+          <span id="mobile-view-title">Resumen</span>
+          <button id="mobile-menu" class="button button-quiet button-small" type="button" aria-label="Mostrar navegación">☰</button>
+        </div>
+
+        <section id="view-dashboard" class="view">
+          <div class="page-heading">
+            <div><span class="eyebrow">PANEL DE CONTROL</span><h1 id="welcome-title">Hola</h1><p id="dashboard-description"></p></div>
+            <button class="button button-primary" data-go="attendance" type="button">Registrar asistencia <span aria-hidden="true">→</span></button>
+          </div>
+          <div class="stats-grid" id="stats-grid"></div>
+          <div class="dashboard-grid">
+            <article class="panel chart-panel">
+              <div class="panel-heading"><div><h2>Actividad reciente</h2><p>Registros de los últimos 7 días</p></div><span class="panel-icon">↗</span></div>
+              <div id="activity-chart" class="activity-chart" aria-label="Registros diarios"></div>
+            </article>
+            <article class="panel">
+              <div class="panel-heading"><div><h2>Últimos registros</h2><p>Actividad más reciente</p></div><button class="link-button" data-go="reports" type="button">Ver todos</button></div>
+              <div id="recent-records" class="recent-records"></div>
+            </article>
+          </div>
+        </section>
+
+        <section id="view-attendance" class="view" hidden>
+          <div class="page-heading"><div><span class="eyebrow">REGISTRO</span><h1>Marcar asistencia</h1><p>Confirma tu sede y registra entrada o salida.</p></div></div>
+          <div class="attendance-layout">
+            <article class="panel attendance-form-panel">
+              <label for="site-select">Sede de atención</label>
+              <select id="site-select" required></select>
+              <div class="location-consent">
+                <span class="location-icon">⌖</span>
+                <span><strong>Ubicación de este registro</strong><small>Al continuar, el navegador puede solicitar permiso una sola vez. Si no está disponible, podrás registrar igualmente.</small></span>
+              </div>
+              <div class="attendance-actions">
+                <button id="clock-in" class="button button-primary button-clock" type="button"><span class="clock-icon">↗</span><span><strong>Registrar entrada</strong><small>Iniciar jornada</small></span></button>
+                <button id="clock-out" class="button button-outline button-clock" type="button"><span class="clock-icon">↙</span><span><strong>Registrar salida</strong><small>Finalizar jornada</small></span></button>
+              </div>
+              <div id="location-status" class="notice notice-info" hidden></div>
+            </article>
+            <aside class="panel location-panel">
+              <div class="location-illustration" aria-hidden="true">⌖</div>
+              <h2>Privacidad primero</h2>
+              <p>La ubicación solo se consulta cuando marcas entrada o salida. No se guarda si el navegador no la entrega y no existe rastreo continuo.</p>
+              <div class="privacy-points"><span>✓ Sin seguimiento en segundo plano</span><span>✓ El asesor puede continuar sin GPS</span><span>✓ Acceso a los registros según el rol</span></div>
+            </aside>
+          </div>
+        </section>
+
+        <section id="view-reports" class="view" hidden>
+          <div class="page-heading"><div><span class="eyebrow">CONSULTA</span><h1>Reportes de asistencia</h1><p>Filtra los registros y revisa la ubicación capturada al marcar.</p></div><button id="export-csv" class="button button-outline" type="button">Descargar CSV</button></div>
+          <article class="panel report-panel">
+            <div class="filters">
+              <label>Desde<input id="filter-from" type="date"></label>
+              <label>Hasta<input id="filter-to" type="date"></label>
+              <label id="advisor-filter-wrap">Asesor<select id="filter-advisor"><option value="">Todos los asesores</option></select></label>
+              <button id="apply-filters" class="button button-primary" type="button">Aplicar filtros</button>
+            </div>
+            <div id="report-summary" class="report-summary"></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Fecha y hora</th><th>Asesor</th><th>Sede</th><th>Tipo</th><th>Ubicación</th></tr></thead>
+                <tbody id="report-rows"></tbody>
+              </table>
+            </div>
+            <p id="report-empty" class="empty-state" hidden>No hay registros para los filtros seleccionados.</p>
+            <p class="table-footnote">Se muestran hasta 1.000 registros recientes. Las coordenadas solo aparecen cuando el navegador las compartió.</p>
+          </article>
+        </section>
+
+        <section id="view-users" class="view" hidden>
+          <div class="page-heading"><div><span class="eyebrow">ADMINISTRACIÓN</span><h1>Usuarios y accesos</h1><p>Crea asesores y administradores. Las cuentas nuevas deberán cambiar su contraseña al ingresar.</p></div></div>
+          <div class="users-layout">
+            <article class="panel">
+              <div class="panel-heading"><div><h2>Crear usuario</h2><p>Asigna un nombre, usuario, rol y contraseña temporal.</p></div></div>
+              <form id="create-user-form" class="form-grid">
+                <label>Nombre completo<input name="fullName" required minlength="2" maxlength="100"></label>
+                <label>Usuario<input name="username" required minlength="3" maxlength="30" autocomplete="off"></label>
+                <label>Rol<select name="role"><option value="asesor">Asesor</option><option value="admin">Administrador</option></select></label>
+                <label>Contraseña temporal<input name="password" type="password" required minlength="8" maxlength="128" autocomplete="new-password"></label>
+                <button class="button button-primary" type="submit">Crear acceso</button>
+              </form>
+            </article>
+            <article class="panel user-list-panel">
+              <div class="panel-heading"><div><h2>Usuarios registrados</h2><p>Desactivar conserva los registros y bloquea el acceso.</p></div><button id="refresh-users" class="link-button" type="button">Actualizar</button></div>
+              <div class="table-wrap">
+                <table><thead><tr><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Estado</th><th>Acción</th></tr></thead><tbody id="user-rows"></tbody></table>
+              </div>
+              <p id="users-empty" class="empty-state" hidden>Aún no hay otros usuarios.</p>
+              <form id="reset-user-form" class="reset-form">
+                <h3>Restablecer contraseña</h3>
+                <div class="reset-fields"><label>Usuario<select name="username" id="reset-username" required></select></label><label>Nueva contraseña temporal<input name="password" type="password" required minlength="8" maxlength="128" autocomplete="new-password"></label><button class="button button-outline" type="submit">Restablecer</button></div>
+                <small>El usuario deberá cambiarla al volver a ingresar.</small>
+              </form>
+            </article>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="password-screen" class="password-screen" hidden>
+      <article class="panel password-panel">
+        <span class="eyebrow">SEGURIDAD DE LA CUENTA</span>
+        <h1>Cambia tu contraseña</h1>
+        <p>Antes de continuar, elige una contraseña personal de al menos 8 caracteres.</p>
+        <form id="change-password-form">
+          <label>Nueva contraseña<input name="password" type="password" required minlength="8" maxlength="128" autocomplete="new-password"></label>
+          <label>Confirmar contraseña<input name="confirmPassword" type="password" required minlength="8" maxlength="128" autocomplete="new-password"></label>
+          <button class="button button-primary button-wide" type="submit">Guardar contraseña</button>
+        </form>
+      </article>
+    </section>
+  </main>
+  <footer class="footer"><span>Logueo Presencial</span><span>ICETEX <i>·</i> BPM</span><span>Ubicación solo al registrar asistencia</span></footer>
+</body>
+</html>
