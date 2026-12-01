@@ -25,13 +25,13 @@ La interfaz está descrita para el PC de la oficina, según la solicitud. No inc
    ```powershell
    supabase login
    supabase link --project-ref TU_PROJECT_REF
-   supabase secrets set BOOTSTRAP_ADMIN_TOKEN=UN_TOKEN_ALEATORIO_LARGO APP_ALLOWED_ORIGIN=https://carrilloalpinito70.github.io
+   supabase secrets set BOOTSTRAP_ADMIN_TOKEN=UN_TOKEN_ALEATORIO_LARGO APP_ALLOWED_ORIGIN=https://proyectosbpm.github.io
    supabase functions deploy manage-user
    ```
 
    Supabase entrega las claves `SUPABASE_PUBLISHABLE_KEYS` y `SUPABASE_SECRET_KEYS` a las funciones. La clave secreta se usa solo en servidor y nunca entra al navegador.
 6. Copiar **Project URL** y **publishable key** a `supabase-config.js`. Esas dos configuraciones son públicas por diseño; la seguridad depende de Auth, RLS y las funciones de servidor.
-7. Publicar el contenido de esta carpeta en la rama `main` del repositorio destinado al sitio. En GitHub, abrir **Settings → Pages**, seleccionar **Deploy from a branch**, elegir `main` y `/ (root)`. Para el repositorio `carrilloalpinito70/logueo-presencial`, la dirección predeterminada será `https://carrilloalpinito70.github.io/logueo-presencial/`; agrega esa URL en **Supabase → Authentication → URL Configuration**. La URL gratuita de GitHub Pages incluye el nombre de la cuenta; para ocultarlo hace falta configurar un dominio propio.
+7. Publicar el contenido de esta carpeta en la rama `main` del repositorio destinado al sitio. En GitHub, abrir **Settings → Pages**, seleccionar **Deploy from a branch**, elegir `main` y `/ (root)`. Para el repositorio `proyectosbpm/logueo-presencial`, la dirección predeterminada será `https://proyectosbpm.github.io/logueo-presencial/`; agrega esa URL en **Supabase → Authentication → URL Configuration**.
 8. Cuando la base y la función estén listas, abrir la dirección web y seleccionar **Configurar cuenta administradora inicial**. Ingresar el token configurado en Supabase, nombre, usuario y contraseña inicial. El token se invalida lógicamente cuando se crea el primer administrador; la función no permite un segundo bootstrap.
 9. Desde **Usuarios y accesos**, crear los asesores y administradores adicionales. Las cuentas nuevas deben cambiar su contraseña temporal al iniciar sesión.
 

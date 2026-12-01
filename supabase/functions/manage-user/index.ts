@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const allowedOrigin = Deno.env.get("APP_ALLOWED_ORIGIN") ?? "https://carrilloalpinito70.github.io";
+const allowedOrigin = Deno.env.get("APP_ALLOWED_ORIGIN") ?? "https://proyectosbpm.github.io";
 const corsHeaders = {
   "Access-Control-Allow-Origin": allowedOrigin,
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
